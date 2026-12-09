@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = plasma-desktop
+
+[Action]
+Description = Tema Navy: atualizando override da área de trabalho...
+When = PostTransaction
+Exec = /usr/local/lib/kde-navy-theme/pacman-post.sh

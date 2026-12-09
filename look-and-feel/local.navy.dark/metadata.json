@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "local" }],
+        "Description": "Navy Escuro: Breeze + Darkly + cantos arredondados",
+        "Id": "local.navy.dark",
+        "License": "LGPL",
+        "Name": "Navy Escuro",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

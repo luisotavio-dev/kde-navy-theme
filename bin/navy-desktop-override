@@ -1,0 +1,29 @@
+#!/bin/sh
+# Gera ~/.local/share/plasma/plasmoids/org.kde.desktopcontainment a partir da versão
+# instalada do Plasma, com os rótulos dos ícones da área de trabalho em 9pt.
+# Se o código do Plasma mudou e o ajuste não encaixa mais, remove o override
+# (a área de trabalho volta ao padrão em vez de quebrar).
+#   --check    só regenera se a versão do plasma-desktop mudou
+#   --restart  reinicia o plasmashell após regenerar
+SRC=/usr/share/plasma/plasmoids/org.kde.desktopcontainment
+L="$HOME/.local/share/plasma/plasmoids/org.kde.desktopcontainment"
+MARK="$L/.navy-override"
+SIZE="${NAVY_DESKTOP_FONT_PT:-9}"
+VER="$(pacman -Q plasma-desktop 2>/dev/null | cut -d' ' -f2)"
+check=0; restart=0
+for a in "$@"; do case "$a" in --check) check=1;; --restart) restart=1;; esac; done
+
+if [ "$check" = 1 ] && [ -f "$MARK" ] && [ "$(cat "$MARK")" = "$VER" ]; then exit 0; fi
+
+rm -rf "$L"; mkdir -p "$(dirname "$L")"; cp -r "$SRC" "$L"
+F="$L/contents/ui/FolderItemDelegate.qml"
+sed -i "s/^\(\s*\)font.italic: main.isLink\$/\1font.italic: main.isLink\n\1font.pointSize: main.isOnRootView ? $SIZE : Kirigami.Theme.defaultFont.pointSize/" "$F"
+if grep -q 'font.pointSize: main.isOnRootView' "$F"; then
+    echo "$VER" > "$MARK"; echo "override atualizado para plasma-desktop $VER"; status=0
+else
+    rm -rf "$L"; echo "o código do Plasma mudou; override removido (fonte padrão)" >&2; status=2
+    command -v notify-send >/dev/null && notify-send -a "Tema Navy" -i dialog-warning \
+        "Tema Navy" "Plasma $VER: não foi possível manter os ícones da área de trabalho em ${SIZE}pt. Voltou ao padrão." || true
+fi
+if [ "$restart" = 1 ]; then kquitapp6 plasmashell >/dev/null 2>&1; sleep 2; (setsid plasmashell >/dev/null 2>&1 &); fi
+exit $status

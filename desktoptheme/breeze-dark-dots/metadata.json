@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "local" }],
+        "Description": "Breeze Dark with dot task indicators",
+        "Description[pt_BR]": "Breeze Dark com indicador de ponto na barra de tarefas",
+        "EnabledByDefault": true,
+        "Id": "breeze-dark-dots",
+        "License": "LGPL",
+        "Name": "Breeze Dark (pontos)",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

@@ -1,0 +1,130 @@
+# KDE Navy
+
+Tema para o **KDE Plasma 6** baseado no Breeze, com variantes **escura** e **clara** que alternam
+sozinhas com o nascer e o pôr do sol. Os painéis e menus são translúcidos com blur, os cantos são
+bem arredondados, o fundo é azul-marinho e há uma barra superior fina com uma dock embaixo.
+
+Testado no CachyOS (Arch) com Plasma 6.8 no Wayland, em 1920x1080.
+
+## O que vem no tema
+
+| Peça | Escuro | Claro |
+|---|---|---|
+| Tema global | `local.navy.dark` (Navy Escuro) | `local.navy.light` (Navy Claro) |
+| Tema do Plasma | `breeze-dark-dots` | `breeze-light-dots` |
+| Esquema de cores | `BreezeNavy` | `BreezeNavyLight` |
+| Ícones | Breeze Dark | Breeze |
+| Perfil do Konsole | `Navy` | `Navy Light` |
+| Papel de parede | Adwaita (escuro) | Adwaita (claro) |
+
+Nos dois:
+
+- **Fontes:** Inter 10 no sistema e JetBrains Mono 10 no terminal, definidas no próprio tema global.
+- **Estilo dos apps:** Darkly, um fork do Breeze com barra lateral e área de arquivos do Dolphin translúcidas.
+- **Janelas:** decoração Breeze, cantos de 18px sem contorno (efeito `kwin-effect-rounded-corners`).
+- **Painéis, popups e widgets da área de trabalho:**
+  - cantos de 18px (12px nos painéis, para permitir uma barra superior de 24px)
+  - sombra suave que acompanha a curva
+  - fundo na cor do esquema de cores, 90% opaco, com blur
+- **Dock:** um ponto embaixo de cada app aberto, um traço no app em foco e um ponto laranja quando o app pede atenção. O indicador continua visível com o mouse em cima.
+- **Widget `local.topstats`:** uso de CPU e de RAM e temperatura em texto, na barra superior.
+- **Layout da área de trabalho**, aplicado quando o tema global é aplicado com a opção de layout marcada:
+  - barra superior de 24px: menu à esquerda, data centralizada, sensores e bandeja compacta à direita
+  - dock flutuante embaixo
+  - ícones da área de trabalho de 32px em grade estreita (cerca de 26 colunas em FullHD)
+
+## Instalação
+
+Dependências:
+
+```sh
+paru -S inter-font ttf-jetbrains-mono darkly kwin-effect-rounded-corners-git
+```
+
+Tema:
+
+```sh
+git clone https://github.com/luisotavio-dev/kde-navy-theme
+cd kde-navy-theme
+./install.sh
+```
+
+O `install.sh` faz o seguinte:
+
+- instala os pacotes de tema em `~/.local/share`
+- configura o Darkly, os cantos arredondados e o Konsole
+- aplica o Navy Escuro e liga a alternância automática claro/escuro
+
+Ele **não mexe no seu layout**. Para usar o layout do tema (barra superior, dock e widgets), vá em
+*Configurações do Sistema → Cores e temas → Tema global → Navy*, marque **Layout da área de trabalho**
+e aplique. Isso substitui os painéis atuais.
+
+Opcional, recomendado. Requer sudo:
+
+```sh
+sudo ./hooks/install-hook.sh
+```
+
+## Por que as configurações ficam no tema
+
+Tudo que o KDE permite colocar num tema global está no tema global: cores, tema do Plasma, ícones,
+cursor, decoração, estilo dos apps, fontes e layout. Assim, depois de uma atualização, vale o tema
+aplicado, e não configurações soltas.
+
+O `install.sh` remove os valores definidos diretamente no sistema (cor, fonte, ícones e afins).
+No KDE, esses valores têm prioridade sobre o tema global e impediriam a troca automática entre
+claro e escuro.
+
+Três peças não podem ficar dentro de um tema. Para elas há auto-correção:
+
+| Peça | Risco numa atualização | O que acontece |
+|---|---|---|
+| Rótulos dos ícones da área de trabalho em 9pt (override do `org.kde.desktopcontainment`) | A cópia fica defasada quando o `plasma-desktop` atualiza | O gancho do pacman e a verificação no login recriam o override a partir da versão nova. Se o ajuste não encaixar mais, o override é removido e a fonte volta ao padrão |
+| Cantos arredondados (efeito compilado do KWin) | Deixa de carregar quando o KWin atualiza | Uma notificação no login pede para rodar `paru -S kwin-effect-rounded-corners-git` |
+| Darkly (estilo compilado) | Pode deixar de carregar quando o Qt/KDE atualiza | Uma notificação no login pede para rodar `paru -S darkly` |
+
+Arquivos envolvidos:
+
+- `bin/navy-desktop-override`: gera o override de 9pt. Aceita `--check` (só regenera se a versão do Plasma mudou) e `--restart`. O tamanho pode ser trocado com `NAVY_DESKTOP_FONT_PT`.
+- `bin/navy-theme-check` + `autostart/navy-theme-check.desktop`: verificação ao entrar na sessão.
+- `hooks/`: gancho do pacman que roda o `navy-desktop-override` para cada usuário do tema depois de atualizar o `plasma-desktop`.
+
+## Estrutura
+
+```
+look-and-feel/   temas globais (defaults + layout da área de trabalho)
+desktoptheme/    temas do Plasma (painéis, popups, widgets, indicadores da dock)
+color-schemes/   esquemas de cores
+konsole/         perfis e esquemas do Konsole
+plasmoids/       widget local.topstats
+config/          configurações do Darkly e dos cantos arredondados
+bin/, autostart/, hooks/   auto-correção após atualizações
+scripts/         geradores dos SVGs (fundos, molduras, sombras)
+```
+
+## Ajustes
+
+Os fundos e sombras são SVGs gerados pelos scripts em `scripts/`:
+
+- `genframes.py <pasta-do-tema>`: molduras de popups e painéis a partir do tema `default` do Plasma.
+- `genshadow.py <svg[,svg]> <margem> <inset>`: sombras que acompanham o raio.
+- `genbg.py <opaco.svg> <translucido.svg>`: fundo dos widgets da área de trabalho.
+
+O raio é definido pela variável de ambiente `R` (padrão 18; os painéis usam `R=12`). A intensidade
+da sombra é `A` em `genshadow.py`. Depois de gerar, limpe o cache e reinicie o Plasma:
+
+```sh
+rm -rf ~/.cache/ksvg-elements*
+kquitapp6 plasmashell && plasmashell &
+```
+
+Se a troca automática claro/escuro parar de funcionar depois de aplicar temas manualmente, recarregue o alternador:
+
+```sh
+qdbus6 org.kde.kded6 /kded org.kde.kded6.unloadModule lookandfeelautoswitcher
+qdbus6 org.kde.kded6 /kded org.kde.kded6.loadModule lookandfeelautoswitcher
+```
+
+## Licença
+
+Derivado do Breeze (KDE), distribuído sob a mesma licença: LGPL-2.0-or-later.

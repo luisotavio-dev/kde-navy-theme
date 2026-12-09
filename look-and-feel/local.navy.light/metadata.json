@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "local" }],
+        "Description": "Navy Claro: Breeze + Darkly + cantos arredondados",
+        "Id": "local.navy.light",
+        "License": "LGPL",
+        "Name": "Navy Claro",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

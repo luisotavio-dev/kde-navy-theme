@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tema Navy: verificação
+Comment=Mantém o tema Navy consistente após atualizações do sistema
+Exec=sh -c '$HOME/.local/bin/navy-theme-check'
+X-KDE-autostart-phase=2
+NoDisplay=true

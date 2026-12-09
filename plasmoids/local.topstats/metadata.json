@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "local.topstats",
+        "Name": "Top Stats",
+        "Description": "Compact CPU, RAM and temperature",
+        "Description[pt_BR]": "CPU, RAM e temperatura compactos",
+        "Icon": "utilities-system-monitor",
+        "Category": "System Information",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

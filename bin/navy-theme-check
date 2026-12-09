@@ -1,0 +1,22 @@
+#!/bin/sh
+# Roda ao entrar na sessão. Corrige o que dá para corrigir sozinho e avisa o resto.
+notify() { notify-send -a "Tema Navy" -i preferences-desktop-theme-global "Tema Navy" "$1"; }
+installed() { LC_ALL=C pacman -Qi "$1" 2>/dev/null | sed -n 's/^Install Date *: //p' | xargs -I{} date -d {} +%s 2>/dev/null; }
+
+# 1) override 9pt dos ícones: regenera se o Plasma foi atualizado
+navy-desktop-override --check --restart >/dev/null 2>&1
+
+# 2) cantos arredondados: efeito compilado contra uma versão específica do KWin
+sleep 15
+if [ "$(kreadconfig6 --file kwinrc --group Plugins --key kwin4_effect_shapecornersEnabled)" = true ] &&
+   [ "$(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded kwin4_effect_shapecorners 2>/dev/null)" != true ]; then
+    notify "Cantos arredondados desativados (provavelmente o KWin foi atualizado). Rode: paru -S kwin-effect-rounded-corners-git"
+fi
+
+# 3) Darkly: compilado contra Qt/KDE; se eles foram atualizados depois, pode não carregar
+d=$(installed darkly); q=$(installed qt6-base); k=$(installed kwin)
+if [ -z "$d" ]; then
+    notify "Estilo Darkly não instalado. Rode: paru -S darkly"
+elif [ "${q:-0}" -gt "$d" ] || [ "${k:-0}" -gt "$d" ]; then
+    notify "Qt/KDE foram atualizados depois do Darkly. Se os apps perderem o estilo, rode: paru -S darkly"
+fi

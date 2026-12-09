@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "local" }],
+        "Description": "Breeze Light with dot task indicators and round corners",
+        "EnabledByDefault": true,
+        "Id": "breeze-light-dots",
+        "License": "LGPL",
+        "Name": "Breeze Light (pontos)",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

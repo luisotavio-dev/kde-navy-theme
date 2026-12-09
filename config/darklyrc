@@ -1,0 +1,9 @@
+[Style]
+CornerRadius=9
+DolphinSidebarOpacity=70
+DolphinViewOpacity=82
+MenuBarOpacity=100
+MenuOpacity=85
+TabBarOpacity=100
+ToolBarOpacity=100
+TransparentDolphinView=true
