@@ -4,6 +4,8 @@ Tema para o **KDE Plasma 6** baseado no Breeze, com variantes **escura** e **cla
 sozinhas com o nascer e o pôr do sol. Os painéis e menus são translúcidos com blur, os cantos são
 bem arredondados, o fundo é azul-marinho e há uma barra superior fina com uma dock embaixo.
 
+![KDE Navy: tema claro e escuro](docs/preview.png)
+
 Testado no CachyOS (Arch) com Plasma 6.8 no Wayland, em 1920x1080.
 
 ## O que vem no tema
