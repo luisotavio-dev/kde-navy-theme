@@ -14,6 +14,17 @@ cp "$D"/color-schemes/* "$L/color-schemes/"
 cp "$D"/konsole/* "$L/konsole/"
 cp -r "$D"/plasmoids/* "$L/plasma/plasmoids/"
 
+# Papel de parede Adwaita claro/escuro (GNOME Design Team, CC BY-SA 3.0), se ainda não existir
+W="$L/wallpapers/Adwaita"
+if [ ! -d "$W/contents/images" ]; then
+    G=https://gitlab.gnome.org/GNOME/gnome-backgrounds/-/raw/main/backgrounds
+    mkdir -p "$W/contents/images" "$W/contents/images_dark"
+    printf '{\n    "KPlugin": {\n        "Id": "Adwaita",\n        "Name": "Adwaita",\n        "Authors": [{ "Name": "GNOME Design Team" }],\n        "License": "CC-BY-SA-3.0"\n    }\n}\n' > "$W/metadata.json"
+    curl -fsSL -H 'Accept: */*' "$G/adwaita-l.jxl" -o "$W/contents/images/4096x4096.jxl" &&
+    curl -fsSL -H 'Accept: */*' "$G/adwaita-d.jxl" -o "$W/contents/images_dark/4096x4096.jxl" ||
+        { echo "Aviso: não foi possível baixar o papel de parede Adwaita." >&2; rm -rf "$W"; }
+fi
+
 # Auto-correção após atualizações (override 9pt + verificação no login)
 install -m755 "$D"/bin/navy-desktop-override "$D"/bin/navy-theme-check "$HOME/.local/bin/"
 install -m644 "$D"/autostart/navy-theme-check.desktop "$HOME/.config/autostart/"

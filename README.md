@@ -125,6 +125,28 @@ qdbus6 org.kde.kded6 /kded org.kde.kded6.unloadModule lookandfeelautoswitcher
 qdbus6 org.kde.kded6 /kded org.kde.kded6.loadModule lookandfeelautoswitcher
 ```
 
+## Créditos
+
+Este tema reúne e adapta o trabalho de outros projetos. Nenhum deles é afiliado a este repositório.
+
+| Projeto | Autor | Licença | Uso aqui |
+|---|---|---|---|
+| [Papel de parede Adwaita](https://zebreus.github.io/all-gnome-backgrounds/wallpaper/02972f5d8868e0fe51a9f733c848ae5483597c9f), do [gnome-backgrounds](https://gitlab.gnome.org/GNOME/gnome-backgrounds) | GNOME Design Team | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | Papel de parede claro/escuro do layout (não incluído no repositório) |
+| [Breeze](https://invent.kde.org/plasma/breeze) e o tema `default` do Plasma | KDE | LGPL-2.0-or-later | Base dos temas do Plasma, dos esquemas de cores e da decoração das janelas |
+| [Breeze Icons](https://invent.kde.org/frameworks/breeze-icons) e cursores Breeze | KDE | LGPL-3.0-or-later | Ícones e cursor dos dois temas |
+| [Darkly](https://github.com/Bali10050/darkly) | Bali10050 | GPL-2.0-or-later | Estilo dos aplicativos (dependência) |
+| [KDE Rounded Corners](https://github.com/matinlotfali/KDE-Rounded-Corners) | Matin Lotfaliei | GPL-3.0 | Cantos arredondados das janelas (dependência) |
+| [Inter](https://rsms.me/inter/) | Rasmus Andersson | SIL OFL 1.1 | Fonte do sistema (dependência) |
+| [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | JetBrains | SIL OFL 1.1 | Fonte do terminal (dependência) |
+| [all-gnome-backgrounds](https://github.com/zebreus/all-gnome-backgrounds) | zebreus | — | Catálogo usado para identificar o papel de parede |
+
+O papel de parede não faz parte do repositório. Se `~/.local/share/wallpapers/Adwaita/` ainda não existir,
+o `install.sh` baixa as imagens `adwaita-l.jxl` (claro) e `adwaita-d.jxl` (escuro) do gnome-backgrounds e monta
+um pacote de papel de parede do Plasma, com `contents/images/` e `contents/images_dark/`. Os créditos e a licença
+ficam no `metadata.json` do pacote.
+
 ## Licença
 
-Derivado do Breeze (KDE), distribuído sob a mesma licença: LGPL-2.0-or-later.
+Os arquivos deste repositório derivados do Breeze e do Plasma (temas do Plasma, esquemas de cores e
+temas globais) seguem a licença original: LGPL-2.0-or-later. As dependências mantêm as licenças
+listadas acima.
