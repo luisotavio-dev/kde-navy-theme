@@ -9,6 +9,7 @@ D="$(cd "$(dirname "$0")" && pwd)"; L="$HOME/.local/share"
 mkdir -p "$L/plasma/desktoptheme" "$L/plasma/look-and-feel" "$L/color-schemes" "$L/konsole" \
          "$L/plasma/plasmoids" "$HOME/.local/bin" "$HOME/.config/autostart"
 cp -r "$D"/desktoptheme/* "$L/plasma/desktoptheme/"
+rm -rf "$HOME/.cache/ksvg-elements"   # o Plasma guarda os SVGs antigos em cache
 cp -r "$D"/look-and-feel/* "$L/plasma/look-and-feel/"
 cp "$D"/color-schemes/* "$L/color-schemes/"
 cp "$D"/konsole/* "$L/konsole/"
@@ -61,6 +62,11 @@ kwriteconfig6 --file kdeglobals --group KDE --key AutomaticLookAndFeel true
 qdbus6 org.kde.kded6 /kded org.kde.kded6.unloadModule lookandfeelautoswitcher >/dev/null 2>&1 || true
 qdbus6 org.kde.kded6 /kded org.kde.kded6.loadModule lookandfeelautoswitcher >/dev/null 2>&1 || true
 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+
+# Reinicia o Plasma sem o cache de SVGs, para os fundos translúcidos novos valerem já
+kquitapp6 plasmashell >/dev/null 2>&1 || true; sleep 2
+rm -rf "$HOME/.cache/ksvg-elements"
+(setsid plasmashell >/dev/null 2>&1 &)
 
 echo "Pronto. Para o layout (barra superior, dock, widgets): Configurações > Tema global > Navy > marcar 'Layout da área de trabalho'."
 echo "Opcional, regenera o override após atualizações do Plasma: sudo ./hooks/install-hook.sh"

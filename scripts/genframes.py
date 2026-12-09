@@ -43,7 +43,7 @@ def process(src,dst,op,margin,thick=None):
     ET.ElementTree(root).write(dst,xml_declaration=True,encoding='utf-8')
 D='/usr/share/plasma/desktoptheme/default/'; T=sys.argv[1]+'/'
 process(D+'dialogs/background.svgz',T+'dialogs/background.svg',1.0,8)
-process(D+'translucent/dialogs/background.svgz',T+'translucent/dialogs/background.svg',0.85,8)
+process(D+'translucent/dialogs/background.svgz',T+'translucent/dialogs/background.svg',0.8,8)
 process(D+'widgets/panel-background.svgz',T+'widgets/panel-background.svg',1.0,4,8)
-process(D+'translucent/widgets/panel-background.svgz',T+'translucent/widgets/panel-background.svg',0.78,4,8)
+process(D+'translucent/widgets/panel-background.svgz',T+'translucent/widgets/panel-background.svg',0.72,4,8)
 print('ok')

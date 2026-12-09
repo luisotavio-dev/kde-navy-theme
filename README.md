@@ -25,7 +25,7 @@ Nos dois:
 - **Painéis, popups e widgets da área de trabalho:**
   - cantos de 18px (12px nos painéis, para permitir uma barra superior de 24px)
   - sombra suave que acompanha a curva
-  - fundo na cor do esquema de cores, 90% opaco, com blur
+  - fundo na cor do esquema de cores, translúcido com blur (painéis e widgets 72%, menus e popups 80%), no mesmo estilo do Dolphin e do Konsole
 - **Dock:** um ponto embaixo de cada app aberto, um traço no app em foco e um ponto laranja quando o app pede atenção. O indicador continua visível com o mouse em cima.
 - **Widget `local.topstats`:** uso de CPU e de RAM e temperatura em texto, na barra superior.
 - **Layout da área de trabalho**, aplicado quando o tema global é aplicado com a opção de layout marcada:
@@ -109,12 +109,20 @@ Os fundos e sombras são SVGs gerados pelos scripts em `scripts/`:
 - `genframes.py <pasta-do-tema>`: molduras de popups e painéis a partir do tema `default` do Plasma.
 - `genshadow.py <svg[,svg]> <margem> <inset>`: sombras que acompanham o raio.
 - `genbg.py <opaco.svg> <translucido.svg>`: fundo dos widgets da área de trabalho.
+- `set-opacity.py <pasta-do-tema> [--panels 0.72] [--widgets 0.72] [--popups 0.8]`: ajusta só a translucidez, sem regenerar nada.
+
+Por exemplo, para painéis mais transparentes nos dois temas:
+
+```sh
+for t in desktoptheme/breeze-*-dots; do scripts/set-opacity.py "$t" --panels 0.6; done
+./install.sh
+```
 
 O raio é definido pela variável de ambiente `R` (padrão 18; os painéis usam `R=12`). A intensidade
 da sombra é `A` em `genshadow.py`. Depois de gerar, limpe o cache e reinicie o Plasma:
 
 ```sh
-rm -rf ~/.cache/ksvg-elements*
+rm -rf ~/.cache/ksvg-elements
 kquitapp6 plasmashell && plasmashell &
 ```
 

@@ -23,4 +23,4 @@ def build(op):
     o.append('</svg>')
     return '\n'.join(o)
 open(sys.argv[1],'w').write(build(1.0))
-open(sys.argv[2],'w').write(build(0.78))
+open(sys.argv[2],'w').write(build(0.72))
