@@ -1,0 +1,28 @@
+# Mapa de ícones pessoais do KDE Navy.
+# Copie para ~/.config/kde-navy-theme/icons.map, ajuste e rode: navy-icons
+#
+# source = pasta com seus ícones (.icns, .png ou .svg)
+# <arquivo> = <nome do ícone> [<outro nome> ...]
+#
+# Para descobrir o nome que um app usa: grep '^Icon=' /usr/share/applications/<app>.desktop
+# Lançadores com caminho absoluto em Icon= (ex.: atalhos de jogos) não são afetados.
+
+source = ~/Imagens/icones
+
+# Pastas (Dolphin, área de trabalho)
+# folders/documents.png = folder-documents
+# folders/downloads.png = folder-download
+# folders/pictures.png  = folder-pictures
+# folders/music.png     = folder-music
+# folders/videos.png    = folder-videos
+# folders/home.png      = user-home
+
+# Sistema
+# system/trash-empty.png = user-trash
+# system/trash-full.png  = user-trash-full
+# system/terminal.png    = utilities-terminal
+# system/settings.png    = preferences-system systemsettings
+
+# Apps
+# apps/firefox.png = firefox
+# apps/steam.png   = steam

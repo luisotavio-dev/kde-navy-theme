@@ -14,6 +14,9 @@ cp -r "$D"/look-and-feel/* "$L/plasma/look-and-feel/"
 cp "$D"/color-schemes/* "$L/color-schemes/"
 cp "$D"/konsole/* "$L/konsole/"
 cp -r "$D"/plasmoids/* "$L/plasma/plasmoids/"
+# Temas de ícones navy-dark/navy-light: Breeze + seus ícones pessoais (navy-custom), se houver
+mkdir -p "$L/icons"
+cp -r "$D"/icons/* "$L/icons/"
 
 # Papel de parede Adwaita claro/escuro (GNOME Design Team, CC BY-SA 3.0), se ainda não existir
 W="$L/wallpapers/Adwaita"
@@ -30,6 +33,10 @@ fi
 install -m755 "$D"/bin/navy-desktop-override "$D"/bin/navy-theme-check "$HOME/.local/bin/"
 install -m644 "$D"/autostart/navy-theme-check.desktop "$HOME/.config/autostart/"
 "$HOME/.local/bin/navy-desktop-override" || true
+
+# Ícones pessoais (opcional): gera navy-custom se existir ~/.config/kde-navy-theme/icons.map
+install -m755 "$D"/bin/navy-icons "$HOME/.local/bin/"
+[ -f "$HOME/.config/kde-navy-theme/icons.map" ] && { "$HOME/.local/bin/navy-icons" || true; }
 
 # Configurações de programas que não fazem parte de um tema
 cp "$D/config/darklyrc" "$HOME/.config/darklyrc"

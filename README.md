@@ -15,7 +15,7 @@ Testado no CachyOS (Arch) com Plasma 6.8 no Wayland, em 1920x1080.
 | Tema global | `local.navy.dark` (Navy Escuro) | `local.navy.light` (Navy Claro) |
 | Tema do Plasma | `breeze-dark-dots` | `breeze-light-dots` |
 | Esquema de cores | `BreezeNavy` | `BreezeNavyLight` |
-| Ícones | Breeze Dark | Breeze |
+| Ícones | `navy-dark` (Breeze Dark + seus ícones) | `navy-light` (Breeze + seus ícones) |
 | Perfil do Konsole | `Navy` | `Navy Light` |
 | Papel de parede | Adwaita (escuro) | Adwaita (claro) |
 
@@ -67,6 +67,35 @@ Opcional, recomendado. Requer sudo:
 sudo ./hooks/install-hook.sh
 ```
 
+## Ícones personalizados
+
+Os temas de ícones `navy-dark` e `navy-light` são o Breeze Dark e o Breeze com uma camada opcional por cima, o tema `navy-custom`, gerado na sua máquina a partir dos **seus próprios ícones**. Sem essa camada, eles são exatamente o Breeze.
+
+O repositório não traz nenhum ícone. Ícones no estilo macOS de apps e marcas (Discord, Steam, Firefox etc.) pertencem aos donos dessas marcas, então cada um usa os seus.
+
+1. Copie o exemplo e aponte `source` para a pasta com seus ícones (`.icns`, `.png` ou `.svg`):
+   ```
+   mkdir -p ~/.config/kde-navy-theme
+   cp examples/icons.map ~/.config/kde-navy-theme/icons.map
+   ```
+2. Ligue cada arquivo ao nome de ícone que o KDE procura. Um arquivo pode ter vários nomes:
+   ```
+   source = ~/Imagens/icones
+   system/terminal.icns  = utilities-terminal org.kde.konsole
+   folders/downloads.png = folder-download
+   apps/steam.icns       = steam
+   ```
+   Para descobrir o nome que um app usa: `grep '^Icon=' /usr/share/applications/<app>.desktop`.
+3. Gere o tema com `navy-icons` (o `install.sh` também roda esse comando se o mapa existir). Para a dock e o menu pegarem os ícones novos, reinicie o Plasma: `kquitapp6 plasmashell && plasmashell &`.
+
+Como funciona:
+
+- Nenhum arquivo `.desktop` é alterado, então atualizações dos apps não quebram nada.
+- Pastas, lixeira e ícones de sistema também podem ser trocados, não só apps.
+- Ícones que não estão no mapa continuam vindo do Breeze, inclusive os monocromáticos que trocam entre claro e escuro.
+- Lançadores com caminho absoluto em `Icon=` (por exemplo, atalhos de jogos criados por launchers) não são afetados.
+- Ícones de bandeja são enviados pelo próprio app e não mudam.
+
 ## Por que as configurações ficam no tema
 
 Tudo que o KDE permite colocar num tema global está no tema global: cores, tema do Plasma, ícones,
@@ -99,8 +128,10 @@ desktoptheme/    temas do Plasma (painéis, popups, widgets, indicadores da dock
 color-schemes/   esquemas de cores
 konsole/         perfis e esquemas do Konsole
 plasmoids/       widget local.topstats
+icons/           temas de ícones navy-dark/navy-light (Breeze + navy-custom)
+examples/        modelo do mapa de ícones pessoais
 config/          configurações do Darkly e dos cantos arredondados
-bin/, autostart/, hooks/   auto-correção após atualizações
+bin/, autostart/, hooks/   auto-correção após atualizações e navy-icons
 scripts/         geradores dos SVGs (fundos, molduras, sombras)
 ```
 

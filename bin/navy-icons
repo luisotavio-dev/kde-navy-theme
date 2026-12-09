@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Gera o tema de ícones "navy-custom" a partir dos seus próprios ícones.
+
+Lê ~/.config/kde-navy-theme/icons.map (ou o arquivo passado como argumento):
+
+    source = /caminho/para/seus/icones
+    system/terminal.icns = utilities-terminal org.kde.konsole
+    apps/firefox.png     = firefox
+
+Cada linha liga um arquivo (.icns, .png ou .svg; caminho relativo a `source`)
+a um ou mais nomes de ícone do freedesktop/KDE. O resultado vai para
+~/.local/share/icons/navy-custom/. Os temas navy-dark e navy-light herdam dele
+e depois do Breeze, então ícones que não estão no mapa continuam sendo do Breeze.
+
+Nenhum arquivo .desktop é alterado.
+"""
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    from PIL import Image
+except ImportError:
+    sys.exit("navy-icons: precisa do Pillow (pacote python-pillow)")
+
+HOME = Path.home()
+ICONS = HOME / ".local/share/icons"
+OUT = ICONS / "navy-custom"
+DEFAULT_MAP = HOME / ".config/kde-navy-theme/icons.map"
+SIZES = (16, 22, 24, 32, 48, 64, 96, 128, 256)
+
+
+def ensure_parent_themes():
+    """Cria navy-dark/navy-light (só index.theme) se ainda não existirem."""
+    for name, base, label in (("navy-dark", "breeze-dark", "Navy Escuro"),
+                              ("navy-light", "breeze", "Navy Claro")):
+        d = ICONS / name
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.theme").write_text(
+            "[Icon Theme]\n"
+            f"Name={label}\n"
+            f"Comment=Breeze com os ícones de navy-custom por cima\n"
+            f"Inherits=navy-custom,{base},hicolor\n"
+            "Hidden=false\n"
+            # o KDE considera inválido um tema sem nenhuma pasta declarada
+            "Directories=16x16/apps\n\n"
+            "[16x16/apps]\nSize=16\nContext=Applications\nType=Fixed\n")
+        (d / "16x16/apps").mkdir(parents=True, exist_ok=True)
+        (d / "16x16/apps/.keep").touch()
+
+
+def load_image(path: Path) -> Image.Image:
+    im = Image.open(path)
+    if im.format == "ICNS":
+        w, h, s = max(im.info["sizes"], key=lambda t: t[0] * t[2])
+        im.size = (w, h)
+        im.load(scale=s)
+    return im.convert("RGBA")
+
+
+def parse_map(path: Path):
+    source, entries = None, []
+    for n, raw in enumerate(path.read_text().splitlines(), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        if "=" not in line:
+            print(f"{path}:{n}: linha ignorada (falta '=')", file=sys.stderr)
+            continue
+        left, right = (s.strip() for s in line.split("=", 1))
+        if left == "source":
+            source = Path(os.path.expanduser(right))
+        else:
+            entries.append((left, right.split(), n))
+    return source, entries
+
+
+def build(map_path: Path):
+    ensure_parent_themes()
+    if not map_path.exists():
+        print(f"navy-icons: {map_path} não existe; navy-dark/navy-light usam só o Breeze.")
+        return 0
+    source, entries = parse_map(map_path)
+    if source is None or not source.is_dir():
+        sys.exit(f"navy-icons: 'source' ausente ou inválido em {map_path}")
+
+    tmp = OUT.with_name("navy-custom.tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    used_svg, done, failed = False, 0, 0
+    for rel, names, n in entries:
+        src = source / rel
+        if not src.exists() or not names:
+            print(f"{map_path}:{n}: {src} não encontrado", file=sys.stderr)
+            failed += 1
+            continue
+        try:
+            if src.suffix.lower() == ".svg":
+                d = tmp / "scalable/apps"
+                d.mkdir(parents=True, exist_ok=True)
+                for name in names:
+                    shutil.copyfile(src, d / f"{name}.svg")
+                used_svg = True
+            else:
+                im = load_image(src)
+                for size in SIZES:
+                    d = tmp / f"{size}x{size}/apps"
+                    d.mkdir(parents=True, exist_ok=True)
+                    small = im.resize((size, size), Image.LANCZOS)
+                    for name in names:
+                        small.save(d / f"{name}.png", optimize=True)
+            done += 1
+        except Exception as e:  # arquivo corrompido, formato não suportado...
+            print(f"{map_path}:{n}: falha ao ler {src}: {e}", file=sys.stderr)
+            failed += 1
+
+    dirs = [f"{s}x{s}/apps" for s in SIZES]
+    body = "".join(f"\n[{s}x{s}/apps]\nSize={s}\nContext=Applications\nType=Fixed\n"
+                   for s in SIZES)
+    if used_svg:
+        dirs.append("scalable/apps")
+        body += ("\n[scalable/apps]\nSize=64\nMinSize=8\nMaxSize=512\n"
+                 "Context=Applications\nType=Scalable\n")
+    tmp.mkdir(parents=True, exist_ok=True)
+    (tmp / "index.theme").write_text(
+        "[Icon Theme]\nName=Navy Custom\n"
+        "Comment=Ícones pessoais gerados por navy-icons\n"
+        "Hidden=true\n"
+        f"Directories={','.join(dirs)}\n{body}")
+    shutil.rmtree(OUT, ignore_errors=True)
+    tmp.rename(OUT)
+    print(f"navy-icons: {done} ícones gerados em {OUT}" +
+          (f", {failed} com erro" if failed else ""))
+    return 1 if failed else 0
+
+
+def refresh():
+    (HOME / ".cache/icon-cache.kcache").unlink(missing_ok=True)
+    for cmd in (["kbuildsycoca6"],
+                ["dbus-send", "--session", "--type=signal", "/KIconLoader",
+                 "org.kde.KIconLoader.iconChanged", "int32:0"],
+                ["dbus-send", "--session", "--type=signal", "/KGlobalSettings",
+                 "org.kde.KGlobalSettings.notifyChange", "int32:4", "int32:0"]):
+        try:
+            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except FileNotFoundError:
+            pass
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args and args[0] in ("-h", "--help"):
+        print(__doc__)
+        sys.exit(0)
+    rc = build(Path(args[0]) if args else DEFAULT_MAP)
+    refresh()
+    sys.exit(rc)

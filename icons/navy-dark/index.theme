@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=Navy Escuro
+Comment=Breeze com os ícones de navy-custom por cima
+Inherits=navy-custom,breeze-dark,hicolor
+Hidden=false
+Directories=16x16/apps
+
+[16x16/apps]
+Size=16
+Context=Applications
+Type=Fixed
