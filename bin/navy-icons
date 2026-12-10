@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageChops, ImageDraw
 except ImportError:
     sys.exit("navy-icons: precisa do Pillow (pacote python-pillow)")
 
@@ -57,7 +57,61 @@ def load_image(path: Path) -> Image.Image:
         w, h, s = max(im.info["sizes"], key=lambda t: t[0] * t[2])
         im.size = (w, h)
         im.load(scale=s)
-    return im.convert("RGBA")
+    return strip_square_background(im.convert("RGBA"))
+
+
+def strip_square_background(im: Image.Image) -> Image.Image:
+    """Remove um fundo quadrado opaco de cor única em volta do ícone.
+
+    Alguns ícones vêm com o "squircle" desenhado sobre um quadrado sólido. Se os
+    quatro cantos forem opacos e da mesma cor, recorta o ícone com um retângulo
+    de cantos arredondados (raio de 22,5%, como os ícones do macOS) em volta da
+    área que difere do fundo.
+    """
+    w, h = im.size
+    corners = [im.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+    if any(c[3] < 250 for c in corners):
+        return im
+    bg = corners[0]
+    if any(sum(abs(a - b) for a, b in zip(c[:3], bg[:3])) > 24 for c in corners):
+        return im
+    diff = ImageChops.difference(im.convert("RGB"), Image.new("RGB", im.size, bg[:3]))
+    diff = diff.convert("L").point(lambda v: 255 if v > 13 else 0)
+    box = diff.getbbox()
+    if not box:
+        return im
+    # alguns trazem um contorno escuro entre o fundo e o ícone: pula esse contorno
+    rgb = im.convert("RGB")
+    dark = lambda x, y: max(rgb.getpixel((x, y))) < 24
+    l, t, r, b = box[0], box[1], box[2] - 1, box[3] - 1
+    cx, cy = (l + r) // 2, (t + b) // 2
+    lim = max(2, (r - l) // 25)
+    for _ in range(lim):
+        if dark(l, cy): l += 1
+        if dark(r, cy): r -= 1
+        if dark(cx, t): t += 1
+        if dark(cx, b): b -= 1
+    box = (l, t, r + 1, b + 1)
+    ss = 4
+    bw, bh = box[2] - box[0], box[3] - box[1]
+    mask = Image.new("L", (w * ss, h * ss), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [box[0] * ss, box[1] * ss, box[2] * ss - 1, box[3] * ss - 1],
+        radius=int(min(bw, bh) * 0.225 * ss), fill=255)
+    mask = mask.resize(im.size, Image.LANCZOS)
+    # na faixa da borda, pixels quase pretos (resto do contorno/sombra) ficam transparentes
+    band = Image.new("L", (w * ss, h * ss), 255)
+    pad = int(min(bw, bh) * 0.06 * ss)
+    ImageDraw.Draw(band).rounded_rectangle(
+        [box[0] * ss + pad, box[1] * ss + pad, box[2] * ss - 1 - pad, box[3] * ss - 1 - pad],
+        radius=int(min(bw, bh) * 0.18 * ss), fill=0)
+    band = band.resize(im.size, Image.LANCZOS)
+    notdark = rgb.convert("L").point(lambda v: 0 if v < 16 else (255 if v > 40 else (v - 16) * 255 // 24))
+    keep = ImageChops.lighter(ImageChops.invert(band), notdark)
+    mask = ImageChops.multiply(mask, keep)
+    out = im.copy()
+    out.putalpha(mask)
+    return out
 
 
 def parse_map(path: Path):
