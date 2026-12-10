@@ -27,13 +27,15 @@ Nos dois:
 - **Painéis, popups e widgets da área de trabalho:**
   - cantos de 18px (12px nos painéis, para permitir uma barra superior de 24px)
   - sombra suave que acompanha a curva
-  - fundo na cor do esquema de cores, translúcido com blur (painéis e widgets 72%, menus e popups 80%), no mesmo estilo do Dolphin e do Konsole
-- **Dock:** um ponto embaixo de cada app aberto, um traço no app em foco e um ponto laranja quando o app pede atenção. O indicador continua visível com o mouse em cima.
+  - fundo na cor do esquema de cores, translúcido com blur (dock e widgets 72%, menus e popups 80%), no mesmo estilo do Dolphin e do Konsole
+  - barra superior sem fundo, sem sombra e sem blur: só texto e ícones brancos sobre o papel de parede
+- **Dock:** 52px de altura, com folga igual em volta dos ícones, divisor, pasta Downloads (abre como pilha) e Lixeira no fim, como no macOS. Um ponto embaixo de cada app aberto, um traço no app em foco e um ponto laranja quando o app pede atenção. O indicador continua visível com o mouse em cima.
 - **Widget `local.topstats`:** uso de CPU e de RAM e temperatura em texto, na barra superior.
+- **Widget `local.navyclock`:** data e hora no formato "Qui. 10 de dez. 11:30" (o relógio padrão do Plasma não deixa a primeira letra maiúscula), com o calendário do Plasma ao clicar.
 - **Layout da área de trabalho**, aplicado quando o tema global é aplicado com a opção de layout marcada:
-  - barra superior de 24px: menu à esquerda, data centralizada, sensores e bandeja compacta à direita
-  - dock flutuante embaixo
-  - ícones da área de trabalho de 32px em grade estreita (cerca de 26 colunas em FullHD)
+  - barra superior de 24px: menu iniciar e menu global da janela ativa (Arquivo, Editar...) à esquerda; sensores, bandeja e data/hora à direita
+  - dock flutuante embaixo, com divisor, Downloads e Lixeira à direita (widget `local.navydivider`)
+  - ícones da área de trabalho de 40px, em células de ~108px (17 colunas em FullHD; "Grand Theft Auto" numa linha, "VI" na de baixo), com rótulos em 9pt seminegrito, mais afastados do ícone, e sombras suaves
 
 ## Instalação
 
@@ -91,10 +93,11 @@ O repositório não traz nenhum ícone. Ícones no estilo macOS de apps e marcas
 Como funciona:
 
 - Nenhum arquivo `.desktop` é alterado, então atualizações dos apps não quebram nada.
+- A margem transparente embutida nos ícones (comum no estilo macOS) é cortada, e um fundo quadrado opaco em volta do ícone é removido. Assim eles ficam do mesmo tamanho visual dos ícones do Breeze.
 - Pastas, lixeira e ícones de sistema também podem ser trocados, não só apps.
 - Ícones que não estão no mapa continuam vindo do Breeze, inclusive os monocromáticos que trocam entre claro e escuro.
 - Lançadores com caminho absoluto em `Icon=` (por exemplo, atalhos de jogos criados por launchers) não são afetados.
-- Ícones de bandeja são enviados pelo próprio app e não mudam.
+- Ícones de bandeja que o app pede pelo nome viram monocromáticos e seguem a cor do texto no claro e no escuro (hoje: Cachy-Update). São gerados a partir dos arquivos que o próprio app instala. Apps que enviam uma imagem pronta (Discord, Telegram, ZapZap...) não podem ser trocados pelo tema; alguns têm uma opção de ícone monocromático nas próprias configurações.
 
 ## Por que as configurações ficam no tema
 
@@ -106,17 +109,18 @@ O `install.sh` remove os valores definidos diretamente no sistema (cor, fonte, �
 No KDE, esses valores têm prioridade sobre o tema global e impediriam a troca automática entre
 claro e escuro.
 
-Três peças não podem ficar dentro de um tema. Para elas há auto-correção:
+Quatro peças não podem ficar dentro de um tema. Para elas há auto-correção:
 
 | Peça | Risco numa atualização | O que acontece |
 |---|---|---|
-| Rótulos dos ícones da área de trabalho em 9pt (override do `org.kde.desktopcontainment`) | A cópia fica defasada quando o `plasma-desktop` atualiza | O gancho do pacman e a verificação no login recriam o override a partir da versão nova. Se o ajuste não encaixar mais, o override é removido e a fonte volta ao padrão |
+| Ícones da área de trabalho: 40px, rótulos em 9pt, espaço maior entre ícone e rótulo e sombras suaves (override do `org.kde.desktopcontainment`) | A cópia fica defasada quando o `plasma-desktop` atualiza | O gancho do pacman e a verificação no login recriam o override a partir da versão nova. Se o ajuste não encaixar mais, o override é removido e a área de trabalho volta ao padrão |
+| Barra superior com texto e ícones brancos e sem blur (override do `Panel.qml` do shell `org.kde.plasma.desktop`) | Idem | Idem. Sem o override, a barra continua transparente, mas com texto na cor do tema e com blur |
 | Cantos arredondados (efeito compilado do KWin) | Deixa de carregar quando o KWin atualiza | Uma notificação no login pede para rodar `paru -S kwin-effect-rounded-corners-git` |
 | Darkly (estilo compilado) | Pode deixar de carregar quando o Qt/KDE atualiza | Uma notificação no login pede para rodar `paru -S darkly` |
 
 Arquivos envolvidos:
 
-- `bin/navy-desktop-override`: gera o override de 9pt. Aceita `--check` (só regenera se a versão do Plasma mudou) e `--restart`. O tamanho pode ser trocado com `NAVY_DESKTOP_FONT_PT`.
+- `bin/navy-desktop-override`: gera os dois overrides (ícones e rótulos da área de trabalho; cores complementares, ícones pintados na cor do texto e blur desligado na barra superior). Aceita `--check` (só regenera se a versão do Plasma mudou) e `--restart`. Os tamanhos podem ser trocados com `NAVY_DESKTOP_FONT_PT` (rótulo, padrão 9) , `NAVY_DESKTOP_ICON_PX` (ícone, padrão 40) e `NAVY_DESKTOP_CELL_PX` (largura mínima da célula, padrão 108).
 - `bin/navy-theme-check` + `autostart/navy-theme-check.desktop`: verificação ao entrar na sessão.
 - `hooks/`: gancho do pacman que roda o `navy-desktop-override` para cada usuário do tema depois de atualizar o `plasma-desktop`.
 
@@ -127,7 +131,7 @@ look-and-feel/   temas globais (defaults + layout da área de trabalho)
 desktoptheme/    temas do Plasma (painéis, popups, widgets, indicadores da dock)
 color-schemes/   esquemas de cores
 konsole/         perfis e esquemas do Konsole
-plasmoids/       widget local.topstats
+plasmoids/       widgets local.topstats, local.navyclock e local.navydivider
 icons/           temas de ícones navy-dark/navy-light (Breeze + navy-custom)
 examples/        modelo do mapa de ícones pessoais
 config/          configurações do Darkly e dos cantos arredondados
@@ -143,6 +147,7 @@ Os fundos e sombras são SVGs gerados pelos scripts em `scripts/`:
 - `genshadow.py <svg[,svg]> <margem> <inset>`: sombras que acompanham o raio.
 - `genbg.py <opaco.svg> <translucido.svg>`: fundo dos widgets da área de trabalho.
 - `set-opacity.py <pasta-do-tema> [--panels 0.72] [--widgets 0.72] [--popups 0.8]`: ajusta só a translucidez, sem regenerar nada.
+- `transparent-top-panel.py <pasta-do-tema> [--undo]`: deixa só a barra superior sem fundo (elementos `north-*` do `panel-background`). Com `--undo`, ela volta a usar o mesmo fundo da dock. Rode de novo depois de regenerar os SVGs.
 
 Por exemplo, para painéis mais transparentes nos dois temas:
 

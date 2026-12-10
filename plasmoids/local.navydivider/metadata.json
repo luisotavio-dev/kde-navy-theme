@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "local.navydivider",
+        "Name": "Navy Divider",
+        "Description": "Thin divider line between panel items, like the macOS Dock",
+        "Description[pt_BR]": "Linha divisória fina entre itens do painel, como na Dock do macOS",
+        "Icon": "distribute-horizontal-x",
+        "Category": "Windows and Tasks",
+        "License": "LGPL-2.0-or-later",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

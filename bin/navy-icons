@@ -57,7 +57,26 @@ def load_image(path: Path) -> Image.Image:
         w, h, s = max(im.info["sizes"], key=lambda t: t[0] * t[2])
         im.size = (w, h)
         im.load(scale=s)
-    return strip_square_background(im.convert("RGBA"))
+    return trim_padding(strip_square_background(im.convert("RGBA")))
+
+
+def trim_padding(im: Image.Image, margin: float = 0.01) -> Image.Image:
+    """Corta a margem transparente embutida (ícones do macOS usam ~10% de cada lado).
+
+    No KDE os ícones ocupam quase todo o quadro; sem isso, ícones no estilo macOS
+    parecem menores que os do Breeze no mesmo tamanho. Deixa `margin` de folga.
+    """
+    box = im.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+    if not box:
+        return im
+    side = max(box[2] - box[0], box[3] - box[1])
+    full = round(side / (1 - 2 * margin))
+    if full >= max(im.size):
+        return im
+    out = Image.new("RGBA", (full, full), (0, 0, 0, 0))
+    cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+    out.paste(im.crop(box), (full // 2 - (cx - box[0]), full // 2 - (cy - box[1])))
+    return out
 
 
 def strip_square_background(im: Image.Image) -> Image.Image:
@@ -131,18 +150,53 @@ def parse_map(path: Path):
     return source, entries
 
 
+# Ícones de bandeja que os apps pedem pelo nome e que viram monocromáticos na cor do
+# texto do tema (claro/escuro). São gerados a partir dos arquivos instalados pelo
+# próprio app, que não são copiados para o repositório.
+# nome pedido pelo app -> arquivo de origem (versão clara, branca, do próprio app)
+TRAY_ADAPT = {
+    "cachy-update-blue": "cachy-update-light",
+    "cachy-update_updates-available-blue": "cachy-update_updates-available-light",
+    "cachy-update_updates-available-blue-cb": "cachy-update_updates-available-light-cb",
+}
+TRAY_SRC_DIRS = (Path("/usr/share/icons/hicolor/scalable/apps"),
+                 HOME / ".local/share/icons/hicolor/scalable/apps")
+
+
+def adapt_tray_icons(dest: Path) -> int:
+    """Gera versões que seguem a cor do texto do tema (ColorScheme-Text)."""
+    import re
+    n = 0
+    for target, src_name in TRAY_ADAPT.items():
+        src = next((d / f"{src_name}.svg" for d in TRAY_SRC_DIRS
+                    if (d / f"{src_name}.svg").exists()), None)
+        if not src:
+            continue
+        svg = src.read_text()
+        svg = re.sub(r"#(?:fff|ffffff)\b", "currentColor", svg, flags=re.I)
+        svg = re.sub(r"(<svg\b[^>]*>)",
+                     r'\1<style id="current-color-scheme" type="text/css">'
+                     r".ColorScheme-Text{color:#232629;}</style>"
+                     r'<g class="ColorScheme-Text">', svg, count=1)
+        svg = svg.replace("</svg>", "</g></svg>")
+        dest.mkdir(parents=True, exist_ok=True)
+        (dest / f"{target}.svg").write_text(svg)
+        n += 1
+    return n
+
+
 def build(map_path: Path):
     ensure_parent_themes()
-    if not map_path.exists():
-        print(f"navy-icons: {map_path} não existe; navy-dark/navy-light usam só o Breeze.")
-        return 0
-    source, entries = parse_map(map_path)
-    if source is None or not source.is_dir():
-        sys.exit(f"navy-icons: 'source' ausente ou inválido em {map_path}")
-
     tmp = OUT.with_name("navy-custom.tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     used_svg, done, failed = False, 0, 0
+    tray = adapt_tray_icons(tmp / "scalable/status")
+
+    source, entries = None, []
+    if map_path.exists():
+        source, entries = parse_map(map_path)
+        if source is None or not source.is_dir():
+            sys.exit(f"navy-icons: 'source' ausente ou inválido em {map_path}")
     for rel, names, n in entries:
         src = source / rel
         if not src.exists() or not names:
@@ -176,6 +230,10 @@ def build(map_path: Path):
         dirs.append("scalable/apps")
         body += ("\n[scalable/apps]\nSize=64\nMinSize=8\nMaxSize=512\n"
                  "Context=Applications\nType=Scalable\n")
+    if tray:
+        dirs.append("scalable/status")
+        body += ("\n[scalable/status]\nSize=22\nMinSize=8\nMaxSize=512\n"
+                 "Context=Status\nType=Scalable\n")
     tmp.mkdir(parents=True, exist_ok=True)
     (tmp / "index.theme").write_text(
         "[Icon Theme]\nName=Navy Custom\n"
@@ -184,7 +242,7 @@ def build(map_path: Path):
         f"Directories={','.join(dirs)}\n{body}")
     shutil.rmtree(OUT, ignore_errors=True)
     tmp.rename(OUT)
-    print(f"navy-icons: {done} ícones gerados em {OUT}" +
+    print(f"navy-icons: {done} ícones do mapa e {tray} de bandeja gerados em {OUT}" +
           (f", {failed} com erro" if failed else ""))
     return 1 if failed else 0
 

@@ -30,8 +30,11 @@ def process(src,dst,op,margin,thick=None):
     W=float(re.sub('[^0-9.]','',root.get('width','400')) or 400); H=float(re.sub('[^0-9.]','',root.get('height','400')) or 400)
     y=H+20
     add=frame('',0,y,op)+frame('mask',80,y,1,'#000')
+    # margin: um número (igual nos 4 lados) ou (laterais, cima/baixo)
+    side, vert = margin if isinstance(margin, tuple) else (margin, margin)
     for k,s in enumerate(['top','bottom','left','right']):
-        add.append('<rect id="hint-%s-margin" x="%d" y="%g" width="%d" height="%d" fill="#f0f" fill-opacity="0"/>'%(s,160+k*12,y,margin,margin))
+        m = vert if s in ('top','bottom') else side
+        add.append('<rect id="hint-%s-margin" x="%d" y="%g" width="%d" height="%d" fill="#f0f" fill-opacity="0"/>'%(s,160+k*12,y,m,m))
         if thick: add.append('<rect id="thick-hint-%s-margin" x="%d" y="%g" width="%d" height="%d" fill="#f0f" fill-opacity="0"/>'%(s,160+k*12,y+20,thick,thick))
     g=ET.fromstring('<g xmlns="%s">%s</g>'%(SVG,''.join(add)))
     for c in list(g): root.append(c)
@@ -44,6 +47,7 @@ def process(src,dst,op,margin,thick=None):
 D='/usr/share/plasma/desktoptheme/default/'; T=sys.argv[1]+'/'
 process(D+'dialogs/background.svgz',T+'dialogs/background.svg',1.0,8)
 process(D+'translucent/dialogs/background.svgz',T+'translucent/dialogs/background.svg',0.8,8)
-process(D+'widgets/panel-background.svgz',T+'widgets/panel-background.svg',1.0,4,8)
-process(D+'translucent/widgets/panel-background.svgz',T+'translucent/widgets/panel-background.svg',0.72,4,8)
+# Dock: 8px em cima/embaixo e 1px nas laterais (os ícones já trazem folga lateral)
+process(D+'widgets/panel-background.svgz',T+'widgets/panel-background.svg',1.0,(1,8),8)
+process(D+'translucent/widgets/panel-background.svgz',T+'translucent/widgets/panel-background.svg',0.72,(1,8),8)
 print('ok')

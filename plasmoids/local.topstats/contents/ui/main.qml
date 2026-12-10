@@ -16,7 +16,7 @@ PlasmoidItem {
     Sensors.Sensor { id: temp; sensorId: "cpu/all/averageTemperature";  updateRateLimit: 2000 }
 
     fullRepresentation: RowLayout {
-        spacing: Kirigami.Units.largeSpacing
+        spacing: Kirigami.Units.largeSpacing * 2
         Layout.minimumWidth: implicitWidth
         Layout.preferredWidth: implicitWidth
 
@@ -44,7 +44,7 @@ PlasmoidItem {
                     Layout.preferredWidth: Kirigami.Units.iconSizes.small
                     Layout.preferredHeight: Kirigami.Units.iconSizes.small
                 }
-                PC3.Label { text: modelData.text; font.bold: true }
+                PC3.Label { text: modelData.text; font.pointSize: 9.5 }
             }
         }
     }

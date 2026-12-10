@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "local.navyclock",
+        "Name": "Navy Clock",
+        "Description": "Date and time as \"Thu. 10 Dec. 11:30\", with a calendar popup",
+        "Description[pt_BR]": "Data e hora no formato \"Qui. 10 de dez. 11:30\", com calendário",
+        "Icon": "preferences-system-time",
+        "Category": "Date and Time",
+        "License": "LGPL-2.0-or-later",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
